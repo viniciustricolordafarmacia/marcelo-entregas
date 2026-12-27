@@ -435,7 +435,7 @@ let kmToken = 0;
 async function calcularKm(){
   const token = ++kmToken;
   const pontos = [];
-  for(const i of itens){
+  for(const i of itens.filter(x=>x.done)){
     const p = await geocodificar(i.addr);
     if(token !== kmToken) return;           /* lista mudou no meio: descarta */
     if(p) pontos.push(p);
