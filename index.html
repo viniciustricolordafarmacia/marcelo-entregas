@@ -187,8 +187,10 @@ nav.abas button.ativa{
       <input id="agData" type="date">
       <label for="agHora">Hora</label>
       <input id="agHora" type="time">
-      <label for="agEnd">Cliente / endereço</label>
-      <input id="agEnd" type="text" placeholder="Ex.: Dona Maria — Rua A, 10">
+      <label for="agCliente">Cliente</label>
+      <input id="agCliente" type="text" placeholder="Ex.: Dona Maria">
+      <label for="agEnd">Endereço</label>
+      <input id="agEnd" type="text" placeholder="Ex.: Rua A, 10">
       <button class="verde" onclick="addAgendamento()">➕ Agendar entrega</button>
     </div>
     <div id="agendamentos"></div>
@@ -454,11 +456,11 @@ function registrarHoje(){
 /* ---------- agendamentos ---------- */
 function salvarAgs(){ gravar(K.ags, ags); renderAgendamentos(); checarAvisos(); }
 function addAgendamento(){
-  const d=$("agData").value, h=$("agHora").value, e=$("agEnd").value.trim();
-  if(!d || !e){ alert("Escolhe o dia e escreve o cliente / endereço."); return; }
+  const d=$("agData").value, h=$("agHora").value, cli=$("agCliente").value.trim(), end=$("agEnd").value.trim(); const e=(cli?cli+" — ":"")+end;
+  if(!d || !e){ alert("Escolhe o dia e escreve o endereço."); return; }
   ags.push({d, h: h||"08:00", e, avisou:false});
   ags.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
-  $("agEnd").value = "";
+  $("agEnd").value=""; $("agCliente").value="";
   salvarAgs();
 }
 function removerAgendamento(x){ ags.splice(x,1); salvarAgs(); }
