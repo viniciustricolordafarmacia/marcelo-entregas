@@ -19,8 +19,8 @@ body{
   margin:0;min-height:100vh;color:var(--texto);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:
-    radial-gradient(900px 500px at 85% -10%,rgba(194,24,71,.38),transparent 60%),
-    radial-gradient(900px 560px at -10% 0%,rgba(18,163,101,.34),transparent 60%),
+    radial-gradient(900px 500px at 85% -10%,rgba(122,16,48,.18),transparent 60%),
+    radial-gradient(900px 560px at -10% 0%,rgba(11,107,67,.16),transparent 60%),
     linear-gradient(165deg,var(--fundo1) 0%,#0a1420 48%,var(--fundo2) 100%);
   background-attachment:fixed;
   padding:18px 16px calc(104px + env(safe-area-inset-bottom));
@@ -47,7 +47,7 @@ header{text-align:center;position:relative;padding-top:6px}
 @keyframes logoPulso{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 h1{
   margin:14px 0 2px;font-size:clamp(34px,9vw,46px);font-weight:900;letter-spacing:.5px;line-height:1.05;
-  background:linear-gradient(90deg,#37d68f,#ffffff 50%,#ff5c8a);
+  background:linear-gradient(90deg,#2e9e6b,#ffffff 50%,#b03a5b);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.35));
 }
@@ -350,27 +350,35 @@ function adicionarDaEscrita(){
   adicionarEnderecos(separarEntregas(t));
   $("txt").value = "";
 }
+let recAtual=null;
 function ouvir(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ alert("Microfone não disponível neste navegador. Abre no Chrome ou escreve aqui embaixo."); return; }
-  const r = new SR();
-  r.lang = "pt-BR"; r.interimResults = false; r.maxAlternatives = 1;
-  const btn = $("falar"), original = btn.textContent;
-  btn.classList.add("ouvindo"); btn.textContent = "🎤 OUVINDO... FALA AÍ!";
+  const btn = $("falar");
+  if(recAtual){ recAtual.stop(); return; }
+  const r = new SR(); recAtual=r;
+  r.lang = "pt-BR"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  let textoFinal="";
+  btn.classList.add("ouvindo"); btn.textContent = "🎤 OUVINDO... APERTA PRA TERMINAR";
   r.onresult = e => {
-    const falado = e.results[0][0].transcript;
-    $("txt").value = falado;
-    adicionarEnderecos(separarEntregas(falado));
-    $("txt").value = "";
+    let parcial="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) textoFinal += e.results[i][0].transcript + " ";
+      else parcial += e.results[i][0].transcript;
+    }
+    $("txt").value = (textoFinal + parcial).trim();
   };
   r.onerror = e => {
     if(e.error === "not-allowed" || e.error === "service-not-allowed")
       alert("Permite o microfone pro aplicativo conseguir ouvir. 🎤");
-    else if(e.error !== "aborted")
-      alert("Não consegui ouvir. Tenta de novo ou escreve aqui embaixo.");
   };
-  r.onend = () => { btn.classList.remove("ouvindo"); btn.textContent = original; };
-  try{ r.start(); }catch(e){ btn.classList.remove("ouvindo"); btn.textContent = original; }
+  r.onend = () => {
+    recAtual=null;
+    btn.classList.remove("ouvindo"); btn.textContent = "🎤 FALAR AS ENTREGAS";
+    const falado = $("txt").value.trim();
+    if(falado){ adicionarEnderecos(separarEntregas(falado)); $("txt").value=""; }
+  };
+  try{ r.start(); }catch(e){ recAtual=null; btn.classList.remove("ouvindo"); }
 }
 function alternarEntrega(x){ itens[x].done = !itens[x].done; salvarItens(); }
 function removerEntrega(x){ itens.splice(x,1); salvarItens(); }
