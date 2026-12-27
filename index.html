@@ -156,7 +156,6 @@ nav.abas button.ativa{
   <header>
     <button id="btnTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">☀️ Claro</button>
     <img class="logo" src="logo.jpg" alt="Logomarca Tricolor Express">
-    <h1>Tricolor Express</h1>
     <p class="sub">Fala as entregas, monta a rota e bora rodar! 🏍️</p>
     <div class="faixa"></div>
   </header>
@@ -329,14 +328,15 @@ function renderRota(){
         <button class="${i.done?"cinza":"verde"}" onclick="alternarEntrega(${x})">${i.done?"↩️ Voltar":"✅ Entreguei"}</button>
         <button class="mapaBtn" onclick="mapaDaEntrega(${x})">📍 Mapa</button>
       </div>
-      <button class="cinza" onclick="removerEntrega(${x})">🗑️ Tirar</button>
+      <button class="cinza" onclick="removerEntrega(${x})">🗑️ Apagar</button>
     </div>`).join("")
   : '<div class="card vazio">Nenhuma entrega ainda.<br>Aperta o botão do microfone e fala as entregas. 🎤</div>';
   registrarHoje();
 }
 
 function separarEntregas(texto){
-  return String(texto||"")
+  texto=String(texto||"").replace(/^(vamos lá|vamos la|então|entao|olha|ó)[, ]*/i,"").replace(/\bé\s+(?=(rua|avenida|av\.|estrada|travessa|praça))/i,"");
+  return texto
     .split(/\bdepois\b|\bem seguida\b|\boutra entrega\b|;|\n+/i)
     .map(s => s.replace(/^[\s,.\-–]+|[\s,.\-–]+$/g,"").trim())
     .filter(Boolean);
@@ -461,7 +461,7 @@ function renderAgendamentos(){
       <div class="end">${fmtData(a.d)} às ${esc(a.h)}${selo}<br>${esc(a.e)}</div>
       <div class="linha">
         <button class="verde" onclick="agendamentoNaRota(${x})">🏍️ Jogar na rota</button>
-        <button class="cinza" onclick="removerAgendamento(${x})">🗑️ Tirar</button>
+        <button class="cinza" onclick="removerAgendamento(${x})">🗑️ Apagar</button>
       </div>
     </div>`;
   }).join("")
@@ -532,7 +532,7 @@ function renderClientes(){
       <div class="end">👤 ${esc(c.n || "Cliente")}</div>
       ${c.e ? `<div style="padding-left:8px;font-size:18px;color:var(--texto-suave)">${esc(c.e)}</div>` : ""}
       <button class="verde" onclick="entregarPraEle(${x})">🏍️ Entregar pra ele</button>
-      <button class="cinza" onclick="removerCliente(${x})">🗑️ Tirar cliente</button>
+      <button class="cinza" onclick="removerCliente(${x})">🗑️ Apagar cliente</button>
     </div>`).join("")
   : '<div class="card vazio">Nenhum cliente cadastrado ainda.<br>Cadastra aqui em cima pra entregar rapidinho depois. 👥</div>';
 }
