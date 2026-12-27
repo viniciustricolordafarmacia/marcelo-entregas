@@ -12,7 +12,7 @@ button:active{transform:translateY(5px);box-shadow:0 3px 0 #3d0818}
 input,textarea{width:100%;font-size:22px;padding:16px;border-radius:16px;border:2px solid #ffffff55;background:#0008;color:#fff;margin:8px 0}
 .num{font-size:54px;font-weight:900}.row{display:flex;gap:12px}.row>*{flex:1}.done{opacity:.55;text-decoration:line-through}
 a{color:#fff}
-</style></head><body>
+body.claro{background:linear-gradient(160deg,#e8f5ee,#fbe9ee);color:#122}body.claro .card{background:#fff;color:#122}</style></head><body>
 <div style="text-align:center"><img src="logo.jpg" style="width:min(320px,80vw);border-radius:50%;animation:pulse 2s infinite;box-shadow:0 16px 40px #000"></div><h1 style="text-align:center">Tricolor Express</h1><p class="sub">Fala ou escreve as entregas. Eu organizo a rota.</p>
 <div class="row"><div class="card"><div class="num" id="nPend">0</div>Pendentes</div><div class="card"><div class="num" id="nDone">0</div>Entregues hoje</div></div>
 <button class="big" onclick="ouvir()">🎤 FALAR AS ENTREGAS</button>
@@ -66,5 +66,7 @@ let ags=JSON.parse(localStorage.getItem('expressAgs')||'[]');
 function addAg(){ags.push({d:agData.value,h:agHora.value,e:agEnd.value});localStorage.setItem('expressAgs',JSON.stringify(ags));renderAgs()}
 function renderAgs(){let hoje=new Date().toISOString().slice(0,10);document.getElementById('ags').innerHTML=ags.map(a=>'<div class="card" style="'+(a.d===hoje?'outline:3px solid #ffd60a':'')+'">'+(a.d===hoje?'⏰ HOJE ':'')+a.d.split('-').reverse().join('/')+' '+a.h+' — '+a.e+'</div>').join('')}
 renderAgs();
+function tema(){let claro=document.body.classList.toggle('claro');localStorage.setItem('expressTema',claro?'claro':'escuro')}
+if(localStorage.getItem('expressTema')==='claro')document.body.classList.add('claro');
 setInterval(()=>{let now=new Date();ags.forEach(a=>{let t=new Date(a.d+'T'+a.h);if(Math.abs(t-now)<60000&&!a.avisou){a.avisou=1;alert('⏰ Hora da entrega: '+a.e)}})},30000);
 </script></body></html>
