@@ -19,7 +19,8 @@ a{color:#fff}
 <textarea id="txt" rows="3" placeholder="Ex.: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
 <button class="green" onclick="adicionar()">➕ Adicionar da escrita</button>
 <button onclick="rota()">🗺️ Abrir rota no mapa</button>
-<div class="card"><div class="num" id="km">0 km</div>Quilômetros rodados hoje (total)</div><div id="lista"></div><div class="card"><b>📅 Histórico</b><div class="row"><button onclick="histPeriodo(3)">3 dias</button><button onclick="histPeriodo(7)">Semana</button><button onclick="histPeriodo(30)">Mês</button></div><div id="hist"></div></div>
+<div class="card"><div class="num" id="km">0 km</div>Quilômetros rodados hoje (total)</div><div id="lista"></div><div class="card"><b>📅 Histórico</b><div class="row"><button onclick="histPeriodo(3)">3 dias</button><button onclick="histPeriodo(7)">Semana</button><button onclick="histPeriodo(30)">Mês</button><button onclick="histPeriodo(99999)">Tudo</button></div><div id="hist"></div></div>
+<div class="card"><b>🗓️ Agendamentos</b><input id="agData" type="date"><input id="agHora" type="time"><input id="agEnd" placeholder="Cliente / endereço"><button class="green" onclick="addAg()">➕ Agendar entrega</button><div id="ags"></div></div>
 <div class="card"><b>👥 Clientes</b><input id="cliNome" placeholder="Nome do cliente"><input id="cliEnd" placeholder="Endereço"><button class="green" onclick="addCliente()">➕ Cadastrar cliente</button><div id="clientes"></div></div>
 <script>
 let items=JSON.parse(localStorage.getItem('marcelo')||'[]');
@@ -61,4 +62,9 @@ function histPeriodo(dias){let hist=JSON.parse(localStorage.getItem('marceloHist
  let rows=Object.entries(hist).filter(([d])=>{let p=d.split('/');return new Date(p[2],p[1]-1,p[0]).getTime()>=corte});
  document.getElementById('hist').innerHTML=rows.length?rows.map(([d,v])=>d+': '+v.entregas+' entregas, '+v.km+' km').join('<br>'):'Sem registros nesse período.'}
 render();kmCalc();renderClientes();histPeriodo(7);
+let ags=JSON.parse(localStorage.getItem('expressAgs')||'[]');
+function addAg(){ags.push({d:agData.value,h:agHora.value,e:agEnd.value});localStorage.setItem('expressAgs',JSON.stringify(ags));renderAgs()}
+function renderAgs(){let hoje=new Date().toISOString().slice(0,10);document.getElementById('ags').innerHTML=ags.map(a=>'<div class="card" style="'+(a.d===hoje?'outline:3px solid #ffd60a':'')+'">'+(a.d===hoje?'⏰ HOJE ':'')+a.d.split('-').reverse().join('/')+' '+a.h+' — '+a.e+'</div>').join('')}
+renderAgs();
+setInterval(()=>{let now=new Date();ags.forEach(a=>{let t=new Date(a.d+'T'+a.h);if(Math.abs(t-now)<60000&&!a.avisou){a.avisou=1;alert('⏰ Hora da entrega: '+a.e)}})},30000);
 </script></body></html>
