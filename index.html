@@ -1,0 +1,46 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entregas do Marcelo</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:linear-gradient(160deg,#06281c,#2b0a18);color:#fff;min-height:100vh;padding:18px}
+h1{margin:0;font-size:34px}.sub{opacity:.85;margin:4px 0 18px}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:rise .35s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+button{border:0;border-radius:18px;padding:18px;font-size:22px;font-weight:800;color:#fff;background:#7a1230;width:100%;margin:8px 0;box-shadow:0 8px 0 #3d0818;transition:.15s}
+button:active{transform:translateY(5px);box-shadow:0 3px 0 #3d0818}
+.green{background:#0b6b43;box-shadow:0 8px 0 #063d27}.big{font-size:28px;padding:24px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+input,textarea{width:100%;font-size:22px;padding:16px;border-radius:16px;border:2px solid #ffffff55;background:#0008;color:#fff;margin:8px 0}
+.num{font-size:54px;font-weight:900}.row{display:flex;gap:12px}.row>*{flex:1}.done{opacity:.55;text-decoration:line-through}
+a{color:#fff}
+</style></head><body>
+<h1>🏍️ Entregas do Marcelo</h1><p class="sub">Fala ou escreve as entregas. Eu organizo a rota.</p>
+<div class="row"><div class="card"><div class="num" id="nPend">0</div>Pendentes</div><div class="card"><div class="num" id="nDone">0</div>Entregues hoje</div></div>
+<button class="big" onclick="ouvir()">🎤 FALAR AS ENTREGAS</button>
+<textarea id="txt" rows="3" placeholder="Ex.: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
+<button class="green" onclick="adicionar()">➕ Adicionar da escrita</button>
+<button onclick="rota()">🗺️ Abrir rota no mapa</button>
+<div id="lista"></div>
+<script>
+let items=JSON.parse(localStorage.getItem('marcelo')||'[]');
+function save(){localStorage.setItem('marcelo',JSON.stringify(items));render()}
+function render(){
+ document.getElementById('nPend').textContent=items.filter(i=>!i.done).length;
+ document.getElementById('nDone').textContent=items.filter(i=>i.done).length;
+ document.getElementById('lista').innerHTML=items.map((i,x)=>`<div class="card ${i.done?'done':''}"><div style="font-size:26px;font-weight:800">${x+1}. ${i.addr}</div>
+ <div class="row"><button class="green" onclick="toggle(${x})">${i.done?'↩️ Voltar':'✅ Entreguei'}</button>
+ <button onclick="mapa(${x})">📍 Mapa</button></div>
+ <button onclick="remover(${x})">🗑️ Tirar</button></div>`).join('')||'<div class="card">Nenhuma entrega ainda. Aperta o botão do microfone e fala.</div>';
+}
+function adicionar(){let t=document.getElementById('txt').value.trim();if(!t)return;
+ t.split(/depois|;|\n|,/i).map(s=>s.trim()).filter(Boolean).forEach(a=>items.push({addr:a,done:false}));
+ document.getElementById('txt').value='';save();}
+function ouvir(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('Microfone não disponível neste navegador. Escreve aqui embaixo.');return}
+ const r=new SR();r.lang='pt-BR';r.onresult=e=>{document.getElementById('txt').value=e.results[0][0].transcript;adicionar()};r.start();}
+function toggle(x){items[x].done=!items[x].done;save()}
+function remover(x){items.splice(x,1);save()}
+function mapa(x){location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(items[x].addr)}
+function rota(){let p=items.filter(i=>!i.done);if(!p.length){alert('Sem entregas pendentes.');return}
+ location.href='https://www.google.com/maps/dir/'+p.map(i=>encodeURIComponent(i.addr)).join('/')}
+render();
+</script></body></html>
