@@ -154,7 +154,7 @@ nav.abas button.ativa{
 <body>
 <div class="wrap">
   <header>
-    <button id="btnTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">☀️ Claro</button>
+    <button id="btnTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">☀️</button>
     <img class="logo" src="logo.jpg" alt="Logomarca Tricolor Express">
     <p class="sub">Fala as entregas, monta a rota e bora rodar! 🏍️</p>
     <div class="faixa"></div>
@@ -292,7 +292,7 @@ function animarNumero(el, destino, casas){
 /* ---------- tema ---------- */
 function aplicarTema(claro){
   document.body.classList.toggle("claro", claro);
-  $("btnTema").textContent = claro ? "🌙 Escuro" : "☀️ Claro";
+  $("btnTema").textContent = claro ? "🌙" : "☀️";
 }
 function alternarTema(){
   const claro = !document.body.classList.contains("claro");
