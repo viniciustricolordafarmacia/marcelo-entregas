@@ -69,4 +69,9 @@ renderAgs();
 function tema(){let claro=document.body.classList.toggle('claro');localStorage.setItem('expressTema',claro?'claro':'escuro')}
 if(localStorage.getItem('expressTema')==='claro')document.body.classList.add('claro');
 setInterval(()=>{let now=new Date();ags.forEach(a=>{let t=new Date(a.d+'T'+a.h);if(Math.abs(t-now)<60000&&!a.avisou){a.avisou=1;alert('⏰ Hora da entrega: '+a.e)}})},30000);
-</script></body></html>
+</script><nav style="position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a1f16;border-top:2px solid #7a1030;z-index:9">
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})">🏍️ ROTA</button>
+<button onclick="document.querySelectorAll('.card')[2].scrollIntoView({behavior:'smooth'})">🗓️ AGENDAR</button>
+<button onclick="document.querySelectorAll('.card')[1].scrollIntoView({behavior:'smooth'})">📅 HISTÓRICO</button>
+<button onclick="document.querySelectorAll('.card')[3].scrollIntoView({behavior:'smooth'})">👥 CLIENTES</button></nav>
+<div style="height:90px"></div></body></html>
