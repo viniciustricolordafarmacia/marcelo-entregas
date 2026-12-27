@@ -206,6 +206,8 @@ nav.abas button.ativa{
         <button data-dias="30" onclick="filtrarHistorico(30,this)">Mês</button>
         <button data-dias="0" onclick="filtrarHistorico(0,this)">TUDO</button>
       </div>
+      <label for="histMes">Mês específico</label>
+      <input id="histMes" type="month" onchange="filtrarMes(this.value)">
       <div class="contadores" style="margin-top:14px">
         <div class="card contador c-done"><div class="num" id="hEntregas">0</div><div class="rot">Entregas</div></div>
         <div class="card contador c-km"><div class="num" id="hKm">0</div><div class="rot">Km no período</div></div>
@@ -507,8 +509,10 @@ function checarAvisos(){
 }
 
 /* ---------- histórico ---------- */
+let filtroMes="";
+function filtrarMes(m){filtroMes=m;document.querySelectorAll(".filtros button").forEach(b=>b.classList.remove("ativo"));renderHistorico();}
 function filtrarHistorico(dias, btn){
-  filtroDias = dias;
+  filtroDias = dias; filtroMes=""; const hm=$("histMes"); if(hm)hm.value="";
   document.querySelectorAll(".filtros button").forEach(b =>
     b.classList.toggle("ativo", b === btn));
   renderHistorico();
@@ -517,7 +521,7 @@ function renderHistorico(){
   registrarHoje();
   const corte = filtroDias ? Date.now() - filtroDias*864e5 : 0;
   const dias = Object.entries(historico)
-    .filter(([d]) => new Date(d+"T12:00:00").getTime() >= corte)
+    .filter(([d]) => filtroMes ? d.startsWith(filtroMes) : new Date(d+"T12:00:00").getTime() >= corte)
     .sort((a,b)=>b[0].localeCompare(a[0]));
   animarNumero($("hEntregas"), dias.reduce((s,[,v])=>s+(v.entregas||0),0), 0);
   animarNumero($("hKm"),       dias.reduce((s,[,v])=>s+(v.km||0),0), 1);
