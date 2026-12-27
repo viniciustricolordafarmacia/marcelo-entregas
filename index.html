@@ -1,13 +1,13 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tricolor Express</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:linear-gradient(160deg,#06281c,#2b0a18);color:#fff;min-height:100vh;padding:18px}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:linear-gradient(160deg,#03170f,#17040d);color:#fff;min-height:100vh;padding:18px}
 h1{margin:0;font-size:34px}.sub{opacity:.85;margin:4px 0 18px}
 .card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:rise .35s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
 button{border:0;border-radius:18px;padding:18px;font-size:22px;font-weight:800;color:#fff;background:#7a1230;width:100%;margin:8px 0;box-shadow:0 8px 0 #3d0818;transition:.15s}
 button:active{transform:translateY(5px);box-shadow:0 3px 0 #3d0818}
-.green{background:#0b6b43;box-shadow:0 8px 0 #063d27}.big{font-size:28px;padding:24px;animation:pulse 1.6s infinite}
+.green{background:#0b6b43;box-shadow:0 8px 0 #063d27}.big{font-size:22px;padding:16px;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(1.03)}}
 input,textarea{width:100%;font-size:22px;padding:16px;border-radius:16px;border:2px solid #ffffff55;background:#0008;color:#fff;margin:8px 0}
 .num{font-size:54px;font-weight:900}.row{display:flex;gap:12px}.row>*{flex:1}.done{opacity:.55;text-decoration:line-through}
@@ -19,7 +19,7 @@ a{color:#fff}
 <textarea id="txt" rows="3" placeholder="Ex.: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
 <button class="green" onclick="adicionar()">➕ Adicionar da escrita</button>
 <button onclick="rota()">🗺️ Abrir rota no mapa</button>
-<div class="card"><div class="num" id="km">0 km</div>Quilômetros estimados da rota de hoje</div><div id="lista"></div><div class="card" id="hist"></div>
+<div class="card"><div class="num" id="km">0 km</div>Quilômetros rodados hoje (total)</div><div id="lista"></div><div class="card" id="hist"></div>
 <script>
 let items=JSON.parse(localStorage.getItem('marcelo')||'[]');
 function save(){localStorage.setItem('marcelo',JSON.stringify(items));render()}
