@@ -385,12 +385,26 @@ function removerEntrega(x){ itens.splice(x,1); salvarItens(); }
 function mapaDaEntrega(x){
   location.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(itens[x].addr);
 }
+async function ordenarRota(pend,origem){
+  const pts=[];
+  for(const i of pend){const p=await geocodificar(i.addr);pts.push({i,p});}
+  if(pts.some(x=>!x.p))return pend;
+  let atual=origem||pts[0].p;const ordem=[];const restantes=[...pts];
+  while(restantes.length){let mi=0,md=1e18;restantes.forEach((x,idx)=>{const d=distanciaKm(atual,x.p);if(d<md){md=d;mi=idx;}});const [esc]=restantes.splice(mi,1);ordem.push(esc.i);atual=esc.p;}
+  return ordem;
+}
 function abrirRota(){
   const pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
   const destino=pend[pend.length-1].addr;
   const paradas=pend.slice(0,-1).map(i=>i.addr).join("|");
-  const abrir=origem=>{location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";};
+  const abrir=async origem=>{
+    let lista=pend;
+    try{const o=typeof origem==="string"&&origem.includes(",")?{lat:+origem.split(",")[0],lon:+origem.split(",")[1]}:null;
+    lista=await ordenarRota(pend,o);
+    itens=[...itens.filter(i=>i.done),...lista];salvarItens();}catch(e){}
+    const dest2=lista[lista.length-1].addr;const par2=lista.slice(0,-1).map(i=>i.addr).join("|");
+    location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(dest2)+(par2?"&waypoints="+encodeURIComponent(par2):"")+"&travelmode=driving";};
   if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
   else abrir("Minha localização");
 }
