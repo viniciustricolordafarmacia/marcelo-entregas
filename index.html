@@ -19,7 +19,8 @@ a{color:#fff}
 <textarea id="txt" rows="3" placeholder="Ex.: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
 <button class="green" onclick="adicionar()">➕ Adicionar da escrita</button>
 <button onclick="rota()">🗺️ Abrir rota no mapa</button>
-<div class="card"><div class="num" id="km">0 km</div>Quilômetros rodados hoje (total)</div><div id="lista"></div><div class="card" id="hist"></div>
+<div class="card"><div class="num" id="km">0 km</div>Quilômetros rodados hoje (total)</div><div id="lista"></div><div class="card"><b>📅 Histórico</b><div class="row"><button onclick="histPeriodo(3)">3 dias</button><button onclick="histPeriodo(7)">Semana</button><button onclick="histPeriodo(30)">Mês</button></div><div id="hist"></div></div>
+<div class="card"><b>👥 Clientes</b><input id="cliNome" placeholder="Nome do cliente"><input id="cliEnd" placeholder="Endereço"><button class="green" onclick="addCliente()">➕ Cadastrar cliente</button><div id="clientes"></div></div>
 <script>
 let items=JSON.parse(localStorage.getItem('marcelo')||'[]');
 function save(){localStorage.setItem('marcelo',JSON.stringify(items));render()}
@@ -52,5 +53,12 @@ async function kmCalc(){let pts=[];for(let i of items){let p=await geo(i.addr);i
  let hist=JSON.parse(localStorage.getItem('marceloHist')||'{}');hist[hoje]={entregas:items.filter(i=>i.done).length,km:+km.toFixed(1)};
  localStorage.setItem('marceloHist',JSON.stringify(hist));
  document.getElementById('hist').innerHTML='<b>Histórico</b><br>'+Object.entries(hist).slice(-7).map(([d,v])=>d+': '+v.entregas+' entregas, '+v.km+' km').join('<br>');}
-render();kmCalc();
+let clientes=JSON.parse(localStorage.getItem('marceloClientes')||'[]');
+function addCliente(){let n=document.getElementById('cliNome').value.trim(),e=document.getElementById('cliEnd').value.trim();if(!n&&!e)return;clientes.push({n,e});localStorage.setItem('marceloClientes',JSON.stringify(clientes));renderClientes()}
+function renderClientes(){document.getElementById('clientes').innerHTML=clientes.map((c,x)=>`<div class="card"><b>${c.n}</b><br>${c.e}<button onclick="usarCliente(${x})">🏍️ Entregar pra ele</button></div>`).join('')}
+function usarCliente(x){items.push({addr:clientes[x].e||clientes[x].n,done:false});save()}
+function histPeriodo(dias){let hist=JSON.parse(localStorage.getItem('marceloHist')||'{}');let corte=Date.now()-dias*864e5;
+ let rows=Object.entries(hist).filter(([d])=>{let p=d.split('/');return new Date(p[2],p[1]-1,p[0]).getTime()>=corte});
+ document.getElementById('hist').innerHTML=rows.length?rows.map(([d,v])=>d+': '+v.entregas+' entregas, '+v.km+' km').join('<br>'):'Sem registros nesse período.'}
+render();kmCalc();renderClientes();histPeriodo(7);
 </script></body></html>
