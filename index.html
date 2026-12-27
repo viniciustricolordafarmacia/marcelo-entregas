@@ -390,7 +390,9 @@ function abrirRota(){
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
   const destino=pend[pend.length-1].addr;
   const paradas=pend.slice(0,-1).map(i=>i.addr).join("|");
-  location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Minha localização")+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";
+  const abrir=origem=>{location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";};
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
+  else abrir("Minha localização");
 }
 
 /* ---------- quilômetros (Nominatim + distância entre paradas) ---------- */
