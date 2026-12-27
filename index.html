@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Entregas do Marcelo</title>
+<title>Tricolor Express</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:linear-gradient(160deg,#06281c,#2b0a18);color:#fff;min-height:100vh;padding:18px}
 h1{margin:0;font-size:34px}.sub{opacity:.85;margin:4px 0 18px}
@@ -13,13 +13,13 @@ input,textarea{width:100%;font-size:22px;padding:16px;border-radius:16px;border:
 .num{font-size:54px;font-weight:900}.row{display:flex;gap:12px}.row>*{flex:1}.done{opacity:.55;text-decoration:line-through}
 a{color:#fff}
 </style></head><body>
-<h1>🏍️ Entregas do Marcelo</h1><p class="sub">Fala ou escreve as entregas. Eu organizo a rota.</p>
+<div style="text-align:center"><img src="logo.jpg" style="width:min(320px,80vw);border-radius:50%;animation:pulse 2s infinite;box-shadow:0 16px 40px #000"></div><h1 style="text-align:center">Tricolor Express</h1><p class="sub">Fala ou escreve as entregas. Eu organizo a rota.</p>
 <div class="row"><div class="card"><div class="num" id="nPend">0</div>Pendentes</div><div class="card"><div class="num" id="nDone">0</div>Entregues hoje</div></div>
 <button class="big" onclick="ouvir()">🎤 FALAR AS ENTREGAS</button>
 <textarea id="txt" rows="3" placeholder="Ex.: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
 <button class="green" onclick="adicionar()">➕ Adicionar da escrita</button>
 <button onclick="rota()">🗺️ Abrir rota no mapa</button>
-<div id="lista"></div>
+<div class="card"><div class="num" id="km">0 km</div>Quilômetros estimados da rota de hoje</div><div id="lista"></div><div class="card" id="hist"></div>
 <script>
 let items=JSON.parse(localStorage.getItem('marcelo')||'[]');
 function save(){localStorage.setItem('marcelo',JSON.stringify(items));render()}
@@ -42,5 +42,15 @@ function remover(x){items.splice(x,1);save()}
 function mapa(x){location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(items[x].addr)}
 function rota(){let p=items.filter(i=>!i.done);if(!p.length){alert('Sem entregas pendentes.');return}
  location.href='https://www.google.com/maps/dir/'+p.map(i=>encodeURIComponent(i.addr)).join('/')}
-render();
+async function geo(a){try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(a));let j=await r.json();return j[0]?[+j[0].lat,+j[0].lon]:null}catch(e){return null}}
+async function kmCalc(){let pts=[];for(let i of items){let p=await geo(i.addr);if(p)pts.push(p)}
+ let km=0;for(let i=1;i<pts.length;i++){let R=6371,dLa=(pts[i][0]-pts[i-1][0])*Math.PI/180,dLo=(pts[i][1]-pts[i-1][1])*Math.PI/180;
+ let a=Math.sin(dLa/2)**2+Math.cos(pts[i-1][0]*Math.PI/180)*Math.cos(pts[i][0]*Math.PI/180)*Math.sin(dLo/2)**2;
+ km+=2*R*Math.asin(Math.sqrt(a))*1.3}
+ document.getElementById('km').textContent=km.toFixed(1).replace('.',',')+' km';
+ let hoje=new Date().toLocaleDateString('pt-BR');
+ let hist=JSON.parse(localStorage.getItem('marceloHist')||'{}');hist[hoje]={entregas:items.filter(i=>i.done).length,km:+km.toFixed(1)};
+ localStorage.setItem('marceloHist',JSON.stringify(hist));
+ document.getElementById('hist').innerHTML='<b>Histórico</b><br>'+Object.entries(hist).slice(-7).map(([d,v])=>d+': '+v.entregas+' entregas, '+v.km+' km').join('<br>');}
+render();kmCalc();
 </script></body></html>
