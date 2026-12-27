@@ -388,8 +388,9 @@ function mapaDaEntrega(x){
 function abrirRota(){
   const pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
-  location.href = "https://www.google.com/maps/dir/" +
-    pend.map(i=>encodeURIComponent(i.addr)).join("/");
+  const destino=pend[pend.length-1].addr;
+  const paradas=pend.slice(0,-1).map(i=>i.addr).join("|");
+  location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Minha localização")+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";
 }
 
 /* ---------- quilômetros (Nominatim + distância entre paradas) ---------- */
