@@ -404,10 +404,10 @@ function abrirRota(){
   const paradas=pend.slice(0,-1).map(i=>i.addr).join("|");
   const abrir=async origem=>{
     let lista=pend;
-    try{const o=typeof origem==="string"&&origem.includes(",")?{lat:+origem.split(",")[0],lon:+origem.split(",")[1]}:null;
+    try{const o=typeof origem==="string"&&origem.includes(",")?[+origem.split(",")[0],+origem.split(",")[1]]:null;
     lista=await ordenarRota(pend,o);
     itens=[...itens.filter(i=>i.done),...lista];salvarItens();}catch(e){}
-    const dest2=lista[lista.length-1].addr;const par2=lista.slice(0,-1).map(i=>i.addr).join("|");
+    const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;const dest2=limpo(lista[lista.length-1].addr);const par2=lista.slice(0,-1).map(i=>limpo(i.addr)).join("|");
     location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(dest2)+(par2?"&waypoints="+encodeURIComponent(par2):"")+"&travelmode=driving";};
   if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
   else abrir("Minha localização");
