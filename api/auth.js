@@ -1,7 +1,7 @@
 const {Pool}=require('pg');const crypto=require('crypto');const webpush=require('web-push');
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}});
 const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
-async function init(c){await c.query(`CREATE TABLE IF NOT EXISTS te_users(id SERIAL PRIMARY KEY,nome TEXT,login TEXT UNIQUE,senha TEXT,salt TEXT,aprovado BOOLEAN DEFAULT false,admin BOOLEAN DEFAULT false,device TEXT,dados JSONB DEFAULT '{}',criado TIMESTAMP DEFAULT now())`);await c.query('ALTER TABLE te_users ADD COLUMN IF NOT EXISTS expira DATE');await c.query('CREATE TABLE IF NOT EXISTS te_config(chave TEXT PRIMARY KEY,valor TEXT)');await c.query('ALTER TABLE te_users ADD COLUMN IF NOT EXISTS push JSONB')}
+async function init(c){await c.query(`CREATE TABLE IF NOT EXISTS te_users(id SERIAL PRIMARY KEY,nome TEXT,login TEXT UNIQUE,senha TEXT,salt TEXT,aprovado BOOLEAN DEFAULT false,admin BOOLEAN DEFAULT false,device TEXT,dados JSONB DEFAULT '{}',criado TIMESTAMP DEFAULT now())`);await c.query('ALTER TABLE te_users ADD COLUMN IF NOT EXISTS expira TIMESTAMP');await c.query('CREATE TABLE IF NOT EXISTS te_config(chave TEXT PRIMARY KEY,valor TEXT)');await c.query('ALTER TABLE te_users ADD COLUMN IF NOT EXISTS push JSONB');await c.query('ALTER TABLE te_users ALTER COLUMN expira TYPE TIMESTAMP')}
 async function vapid(c){let r=await c.query("SELECT valor FROM te_config WHERE chave='vapid'");if(!r.rows.length){const k=webpush.generateVAPIDKeys();await c.query("INSERT INTO te_config VALUES('vapid',$1)",[JSON.stringify(k)]);return k}return JSON.parse(r.rows[0].valor)}
 module.exports=async(req,res)=>{
  const c=await pool.connect();
@@ -15,7 +15,7 @@ module.exports=async(req,res)=>{
   const u=(await c.query('SELECT * FROM te_users WHERE login=$1',[(b.login||'').toLowerCase()])).rows[0];
   if(!u||hash(b.senha||'',u.salt)!==u.senha)return res.json({ok:false,erro:'Login ou senha errados.'});
   if(a==='entrar'){
-   if(u.expira&&new Date(u.expira)<new Date(new Date().toDateString()))return res.json({ok:false,erro:'Assinatura vencida. Fale com o administrador.'});
+   if(u.expira&&new Date(u.expira)<new Date())return res.json({ok:false,erro:'Assinatura vencida. Fale com o administrador.'});
    if(!u.aprovado)return res.json({ok:false,erro:'Aguardando autorização do administrador.'});
    if(u.device&&u.device!==b.device)return res.json({ok:false,erro:'Esse login já está em outro aparelho. Peça ao administrador para liberar.'});
    if(!u.device)await c.query('UPDATE te_users SET device=$1 WHERE id=$2',[b.device,u.id]);
@@ -26,7 +26,8 @@ module.exports=async(req,res)=>{
   if(a==='admin'&&u.admin){
    if(b.op==='aprovar')await c.query('UPDATE te_users SET aprovado=true WHERE id=$1',[b.id]);
    if(b.op==='bloquear')await c.query('UPDATE te_users SET aprovado=false WHERE id=$1',[b.id]);
-   if(b.op==='meses')await c.query("UPDATE te_users SET aprovado=true,expira=CURRENT_DATE + ($2||' months')::interval WHERE id=$1",[b.id,String(b.meses)]);
+   if(b.op==='meses')await c.query("UPDATE te_users SET aprovado=true,expira=now() + ($2||' months')::interval WHERE id=$1",[b.id,String(b.meses)]);
+   if(b.op==='teste')await c.query("UPDATE te_users SET aprovado=true,expira=now() + interval '4 hours' WHERE id=$1",[b.id]);
    if(b.op==='livre')await c.query('UPDATE te_users SET aprovado=true,expira=NULL WHERE id=$1',[b.id]);
    if(b.op==='aparelho')await c.query('UPDATE te_users SET device=NULL WHERE id=$1',[b.id]);
    return res.json({ok:true});}
