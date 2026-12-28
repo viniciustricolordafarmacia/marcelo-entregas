@@ -27,7 +27,8 @@ module.exports=async(req,res)=>{
    if(b.op==='aprovar')await c.query('UPDATE te_users SET aprovado=true WHERE id=$1',[b.id]);
    if(b.op==='bloquear')await c.query('UPDATE te_users SET aprovado=false WHERE id=$1',[b.id]);
    if(b.op==='meses')await c.query("UPDATE te_users SET aprovado=true,expira=now() + ($2||' months')::interval WHERE id=$1",[b.id,String(b.meses)]);
-   if(b.op==='teste')await c.query("UPDATE te_users SET aprovado=true,expira=now() + interval '4 hours' WHERE id=$1",[b.id]);
+   if(b.op==='teste')await c.query("UPDATE te_users SET aprovado=true,expira=now() + interval '8 hours' WHERE id=$1",[b.id]);
+   if(b.op==='tempo'&&['hours','days','months'].includes(b.unidade)&&+b.valor>0)await c.query('UPDATE te_users SET aprovado=true,expira=now() + ($2||\' \'||$3)::interval WHERE id=$1',[b.id,String(Math.min(+b.valor,3650)),b.unidade]);
    if(b.op==='livre')await c.query('UPDATE te_users SET aprovado=true,expira=NULL WHERE id=$1',[b.id]);
    if(b.op==='aparelho')await c.query('UPDATE te_users SET device=NULL WHERE id=$1',[b.id]);
    return res.json({ok:true});}
