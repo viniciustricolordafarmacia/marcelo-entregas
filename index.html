@@ -247,7 +247,7 @@ function ler(chave, padrao){
   try{ const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; }
   catch(e){ return padrao; }
 }
-function gravar(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify(valor)); }catch(e){} }
+function gravar(chave, valor){ try{ localStorage.setItem(chave, JSON.stringify(valor)); if(window.salvarNuvem)salvarNuvem(); }catch(e){} }
 
 /* migração silenciosa das chaves antigas (nada visível muda) */
 let itens    = ler(K.itens, null)    ?? ler("marcelo", []);
@@ -565,5 +565,18 @@ calcularKm();
 checarAvisos();
 setInterval(checarAvisos, 30000);
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script><div id="loginTela" style="position:fixed;inset:0;background:#0a0f0d;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:100%;max-width:380px;text-align:center"><img src="logo.jpg" style="width:130px;border-radius:50%"><h2 style="color:#fff">Tricolor Express</h2><input id="lgNome" placeholder="Seu nome (só no cadastro)" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:0"><input id="lgLogin" placeholder="Login" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:0"><input id="lgSenha" type="password" placeholder="Senha" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:0"><button onclick="entrar()" style="width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;background:#7a1226;color:#fff;font-size:18px;font-weight:700">ENTRAR</button><button onclick="cadastrar()" style="width:100%;padding:14px;border:0;border-radius:14px;background:#0b5d3b;color:#fff;font-weight:700">CRIAR LOGIN</button><p id="lgMsg" style="color:#ffd166"></p></div></div>
+<div id="adminBox"></div>
+<script>
+let deviceId=localStorage.getItem('teDevice');if(!deviceId){deviceId=Math.random().toString(36).slice(2)+Date.now();localStorage.setItem('teDevice',deviceId)}
+let sessao=JSON.parse(localStorage.getItem('teSessao')||'null');
+async function api(corpo){const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});return r.json()}
+async function cadastrar(){const nome=lgNome.value.trim(),login=lgLogin.value.trim(),senha=lgSenha.value;if(!nome||!login||senha.length<4){lgMsg.textContent='Preencha nome, login e senha (mínimo 4).';return}const r=await api({acao:'cadastrar',nome,login,senha,device:deviceId});lgMsg.textContent=r.msg||r.erro;if(r.ok&&r.admin)entrar()}
+async function entrar(){const login=lgLogin.value.trim(),senha=lgSenha.value;const r=await api({acao:'entrar',login,senha,device:deviceId});if(!r.ok){lgMsg.textContent=r.erro;return}sessao={login,senha,nome:r.nome,admin:r.admin};localStorage.setItem('teSessao',JSON.stringify(sessao));aplicarDados(r.dados);loginTela.style.display='none';if(r.admin)mostrarAdmin()}
+function aplicarDados(d){if(!d||!Object.keys(d).length){salvarNuvem();return}if(d.itens)itens=d.itens;if(d.hist)hist=d.hist;if(d.clientes)clientes=d.clientes;if(d.ags)ags=d.ags;renderRota();renderClientes();renderAgendamentos();renderHistorico()}
+let nuvemTimer;function salvarNuvem(){if(!sessao)return;clearTimeout(nuvemTimer);nuvemTimer=setTimeout(()=>api({acao:'salvar',login:sessao.login,senha:sessao.senha,dados:{itens,hist,clientes,ags}}),800)}
+async function mostrarAdmin(){const r=await api({acao:'listar',login:sessao.login,senha:sessao.senha});if(!r.ok)return;adminBox.innerHTML='<div class="card"><b>👑 Autorizações</b>'+r.usuarios.map(u=>`<div style="margin:10px 0">${u.nome} (${u.login}) ${u.admin?'👑':u.aprovado?'✅ autorizado':'⏳ aguardando'} ${u.aparelho?'📱':''}<br>${!u.admin?`<button onclick="adminOp('aprovar',${u.id})">Autorizar</button> <button onclick="adminOp('bloquear',${u.id})">Bloquear</button> <button onclick="adminOp('aparelho',${u.id})">Liberar aparelho</button>`:''}</div>`).join('')+'</div>'}
+async function adminOp(op,id){await api({acao:'admin',login:sessao.login,senha:sessao.senha,op,id});mostrarAdmin()}
+window.addEventListener('load',async()=>{if(sessao){lgLogin.value=sessao.login;lgSenha.value=sessao.senha;entrar()}});
+</script></body>
 </html>
