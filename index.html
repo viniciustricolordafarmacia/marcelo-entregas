@@ -156,7 +156,7 @@ nav.abas button.ativa{
   <header>
     <button id="btnTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">☀️</button>
     <img class="logo" src="logo.jpg" alt="Logomarca Tricolor Express">
-    <p class="sub">Fala as entregas, monta a rota e bora rodar! 🏍️ v6</p>
+    <p class="sub">Fala as entregas, monta a rota e bora rodar! 🏍️ v7</p>
     <div class="faixa"></div>
   </header>
 
@@ -400,7 +400,7 @@ async function ordenarRota(pend,origem){
 function abrirRota(){
   const pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
-  const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;
+  const limpo=a=>{let x=a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;return /maric/i.test(x)?x:x+", Maricá, RJ";};
   const destino=limpo(pend[pend.length-1].addr);
   const paradas=pend.slice(0,-1).map(i=>limpo(i.addr)).join("|");
   const abrir=origem=>{
