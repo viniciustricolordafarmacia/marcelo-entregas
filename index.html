@@ -362,9 +362,9 @@ function ouvir(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ alert("Microfone não disponível neste navegador. Abre no Chrome ou escreve aqui embaixo."); return; }
   const btn = $("falar");
-  if(recAtual){ recAtual.stop(); return; }
-  const r = new SR(); recAtual=r;
-  r.lang = "pt-BR"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  if(recAtual){ recAtual._seguir=false; recAtual.stop(); return; }
+  const r = new SR(); r._seguir=true; recAtual=r;
+  r.lang = "pt-BR"; r.interimResults = true; r.continuous = !/iPhone|iPad/.test(navigator.userAgent); r.maxAlternatives = 1;
   let textoFinal="";
   btn.classList.add("ouvindo"); btn.textContent = "🎤 OUVINDO... APERTA PRA TERMINAR";
   r.onresult = e => {
@@ -380,6 +380,7 @@ function ouvir(){
       alert("Permite o microfone pro aplicativo conseguir ouvir. 🎤");
   };
   r.onend = () => {
+    if(r._seguir){try{r.start();return;}catch(e){}}
     recAtual=null;
     btn.classList.remove("ouvindo"); btn.textContent = "🎤 FALAR AS ENTREGAS";
     const falado = $("txt").value.trim();
