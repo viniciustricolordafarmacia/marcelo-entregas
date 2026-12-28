@@ -405,7 +405,7 @@ function abrirRota(){
   const paradas=pend.slice(0,-1).map(i=>limpo(i.addr)).join("|");
   const abrir=origem=>{
     location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";};
-  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem("teInicio",JSON.stringify([p.coords.latitude,p.coords.longitude]));abrir(p.coords.latitude+","+p.coords.longitude)},()=>abrir("Minha localização"),{timeout:8000});}
   else abrir("Minha localização");
 }
 
@@ -434,7 +434,7 @@ function distanciaKm(a,b){
 let kmToken = 0;
 async function calcularKm(){
   const token = ++kmToken;
-  const pontos = [];
+  const pontos = [];const ini=JSON.parse(localStorage.getItem('teInicio')||'null');if(ini)pontos.push(ini);
   for(const i of itens.filter(x=>x.done)){
     const p = await geocodificar(i.addr);
     if(token !== kmToken) return;           /* lista mudou no meio: descarta */
