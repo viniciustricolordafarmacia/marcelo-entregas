@@ -256,7 +256,7 @@ let itens    = ler(K.itens, null)    ?? ler("marcelo", []);
 let historico= ler(K.hist, null)     ?? {};
 let clientes = ler(K.clientes, null) ?? ler("marceloClientes", []);
 let ags      = ler(K.ags, []);
-let geoCache = ler(K.geo, {}); if(!localStorage.getItem('teGeoV2')){geoCache={};localStorage.setItem('teGeoV2','1');}
+let geoCache = ler(K.geo, {}); if(!localStorage.getItem('teGeoV3')){geoCache={};localStorage.setItem('teGeoV3','1');}
 if(!ler(K.hist, null)){
   const antigo = ler("marceloHist", {});
   for(const [d,v] of Object.entries(antigo)){
@@ -402,7 +402,7 @@ async function ordenarRota(pend,origem){
 function abrirRota(){
   const pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
-  const limpo=a=>{let x=a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;return /maric/i.test(x)?x:x+", Maricá, RJ";};
+  const limpo=a=>{let x=a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;return x;};
   const destino=limpo(pend[pend.length-1].addr);
   const paradas=pend.slice(0,-1).map(i=>limpo(i.addr)).join("|");
   const abrir=origem=>{
@@ -412,12 +412,13 @@ function abrirRota(){
 }
 
 /* ---------- quilômetros (Nominatim + distância entre paradas) ---------- */
-async function geocodificar(endereco){ if(!/maric/i.test(endereco))endereco=endereco.replace(/^.*? — /,'')+', Maricá, RJ';
+async function geocodificar(endereco){ endereco=endereco.replace(/^.*? — /,'');
   const chave = endereco.toLowerCase().trim();
   if(geoCache[chave]) return geoCache[chave];
   try{
-    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-                          encodeURIComponent(endereco));
+    const ini=JSON.parse(localStorage.getItem('teInicio')||'null');
+    const vb=ini?`&viewbox=${ini[1]-0.7},${ini[0]+0.7},${ini[1]+0.7},${ini[0]-0.7}&bounded=1`:'';
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1"+vb+"&q=" + encodeURIComponent(endereco));
     const j = await r.json();
     if(j && j[0]){
       const p = [parseFloat(j[0].lat), parseFloat(j[0].lon)];
