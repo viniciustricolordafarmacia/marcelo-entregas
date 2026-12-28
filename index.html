@@ -400,18 +400,11 @@ async function ordenarRota(pend,origem){
 function abrirRota(){
   const pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
-  const destino=pend[pend.length-1].addr;
-  const paradas=pend.slice(0,-1).map(i=>i.addr).join("|");
-  const abrir=async origem=>{
-    let lista=pend;
-    try{const o=typeof origem==="string"&&origem.includes(",")?[+origem.split(",")[0],+origem.split(",")[1]]:null;
-    lista=await ordenarRota(pend,o);
-    itens=[...itens.filter(i=>i.done),...lista];salvarItens();}catch(e){}
-    const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;
-    const coords=[];
-    for(const i of lista){const p=await geocodificar(limpo(i.addr));coords.push(p?p[0]+","+p[1]:limpo(i.addr));}
-    const dest2=coords[coords.length-1];const par2=coords.slice(0,-1).join("|");
-    location.href="https://www.google.com/maps/dir/"+origem+"/"+lista.map(i=>encodeURIComponent(limpo(i.addr))).join("/")+"?travelmode=driving";};
+  const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;
+  const destino=limpo(pend[pend.length-1].addr);
+  const paradas=pend.slice(0,-1).map(i=>limpo(i.addr)).join("|");
+  const abrir=origem=>{
+    location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";};
   if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
   else abrir("Minha localização");
 }
