@@ -73,10 +73,10 @@ body.claro h1{background:linear-gradient(90deg,#0b6b43,#7a1030);-webkit-backgrou
 .contador .rot{margin-top:6px;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--texto-suave)}
 .c-pend .num{color:#ff7aa2}.c-done .num{color:#37d68f}.c-km .num{color:#ffd60a}
 body.claro .c-pend .num{color:var(--grena)}body.claro .c-done .num{color:var(--verde)}body.claro .c-km .num{color:#9a6a00}
-.progresso{position:relative;height:34px;margin:14px 34px 2px 6px;background:rgba(127,127,127,.18);border-radius:99px}
-.progresso>div{height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.2,.9,.3,1);background:repeating-linear-gradient(115deg,#8a6100 0 10px,#d99a16 10px 20px,#f5c542 20px 26px);background-size:37px 100%;animation:setas .6s linear infinite}
-@keyframes setas{to{background-position:37px 0}}
-#motoBarra{position:absolute;top:50%;left:0;transform:translate(-50%,-58%) scaleX(-1);font-size:30px;transition:left .7s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.progresso{position:relative;height:18px;margin:14px 34px 2px 6px;background:rgba(127,127,127,.18);border-radius:99px}
+.progresso>div{height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.2,.9,.3,1);background-color:#3a2c00;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='18'%3E%3Cpath d='M4 2 L14 9 L4 16' fill='none' stroke='%23f5c542' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:22px 18px;animation:setas .5s linear infinite}
+@keyframes setas{to{background-position:22px 0}}
+#motoBarra{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #d99a16;transition:left .7s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 #bandeira{position:absolute;right:-36px;top:50%;transform:translateY(-50%);font-size:26px}
 button{
   border:0;border-radius:20px;padding:17px 14px;font-size:20px;font-weight:800;color:#fff;cursor:pointer;
@@ -171,7 +171,7 @@ nav.abas button.ativa{
       <div class="card contador c-done"><div class="num" id="nDone">0</div><div class="rot">Entregues hoje</div></div>
       <div class="card contador c-km"><div class="num" id="nKm">0</div><div class="rot">Km rodados hoje</div></div>
     </div>
-    <div class="progresso"><div id="barra"></div><span id="motoBarra">🏍️</span><span id="bandeira">🏁</span></div>
+    <div class="progresso"><div id="barra"></div><img id="motoBarra" src="logo.jpg"><span id="bandeira">🏁</span></div>
 
     <button id="falar" onclick="ouvir()">🎤 FALAR AS ENTREGAS</button>
     <textarea id="txt" rows="3" placeholder="Ou escreve aqui: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
