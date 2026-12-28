@@ -399,16 +399,21 @@ async function ordenarRota(pend,origem){
   while(restantes.length){let mi=0,md=1e18;restantes.forEach((x,idx)=>{const d=distanciaKm(atual,x.p);if(d<md){md=d;mi=idx;}});const [esc]=restantes.splice(mi,1);ordem.push(esc.i);atual=esc.p;}
   return ordem;
 }
-function abrirRota(){
-  const pend = itens.filter(i=>!i.done);
+async function abrirRota(){
+  let pend = itens.filter(i=>!i.done);
   if(!pend.length){ alert("Sem entregas pendentes pra montar a rota."); return; }
-  const limpo=a=>{let x=a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;return x;};
+  const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;
+  let origem="Minha localização", pos=null;
+  if(navigator.geolocation){pos=await new Promise(r=>navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r(null),{timeout:8000}));}
+  if(pos){localStorage.setItem("teInicio",JSON.stringify(pos));origem=pos[0]+","+pos[1];
+    const pts=[];for(const i of pend){pts.push({i,p:await geocodificar(i.addr)});}
+    if(pts.every(x=>x.p)){const ord=[];let atual=pos;const rest=[...pts];
+      while(rest.length){let mi=0,md=1e9;rest.forEach((x,idx)=>{const d=distanciaKm(atual,x.p);if(d<md){md=d;mi=idx}});const [esc]=rest.splice(mi,1);ord.push(esc.i);atual=esc.p;}
+      pend=ord;itens=[...itens.filter(i=>i.done),...pend];salvarItens();}
+  }
   const destino=limpo(pend[pend.length-1].addr);
   const paradas=pend.slice(0,-1).map(i=>limpo(i.addr)).join("|");
-  const abrir=origem=>{
-    location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";};
-  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem("teInicio",JSON.stringify([p.coords.latitude,p.coords.longitude]));abrir(p.coords.latitude+","+p.coords.longitude)},()=>abrir("Minha localização"),{timeout:8000});}
-  else abrir("Minha localização");
+  location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(destino)+(paradas?"&waypoints="+encodeURIComponent(paradas):"")+"&travelmode=driving";
 }
 
 /* ---------- quilômetros (Nominatim + distância entre paradas) ---------- */
