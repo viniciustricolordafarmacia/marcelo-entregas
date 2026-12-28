@@ -325,7 +325,7 @@ function renderRota(){
   const pend = itens.filter(i=>!i.done).length;
   const feitas = itens.length - pend;
   animarNumero($("nPend"), pend, 0);
-  animarNumero($("nDone"), feitas, 0);
+  animarNumero($("nDone"), parseInt(localStorage.getItem('teEntreguesBase')||'0')+feitas, 0);
   animarNumero($("nKm"), kmHoje, 1);
   const pct=itens.length?Math.round(feitas/itens.length*100):0;$("barra").style.width=pct+"%";$("motoBarra").style.left=pct+"%";$("novaRota").style.display=(itens.length&&feitas===itens.length)?"block":"none";
   $("lista").innerHTML = itens.length ? itens.map((i,x)=>`
@@ -387,7 +387,7 @@ function ouvir(){
   };
   try{ r.start(); }catch(e){ recAtual=null; btn.classList.remove("ouvindo"); }
 }
-function comecarNovaRota(){localStorage.setItem('teKmBase',String((parseFloat(localStorage.getItem('teKmBase')||'0')+kmHoje)));localStorage.setItem('teEntreguesBase',String((parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length)));itens=[];localStorage.removeItem('teInicio');salvarItens();}
+function comecarNovaRota(){localStorage.setItem('teKmBase',String(kmHoje));localStorage.setItem('teEntreguesBase',String((parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length)));itens=[];localStorage.removeItem('teInicio');salvarItens();}
 function alternarEntrega(x){ itens[x].done = !itens[x].done; salvarItens(); }
 function removerEntrega(x){ itens.splice(x,1); salvarItens(); }
 function mapaDaEntrega(x){
@@ -459,7 +459,7 @@ async function calcularKm(){
   registrarHoje();
 }
 function registrarHoje(){
-  historico[hojeISO()] = { entregas: itens.filter(i=>i.done).length, km: +kmHoje.toFixed(1) };
+  historico[hojeISO()] = { entregas: parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length, km: +kmHoje.toFixed(1) };
   gravar(K.hist, historico);
 }
 
