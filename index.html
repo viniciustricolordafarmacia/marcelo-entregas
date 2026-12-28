@@ -151,6 +151,7 @@ nav.abas button.ativa{
   box-shadow:none;transform:none;
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg{width:1em;height:1em;vertical-align:-.12em}nav.abas button .ico svg{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -184,7 +185,7 @@ nav.abas button.ativa{
   <!-- AGENDAR -->
   <section class="tela" id="tela-agendar">
     <div class="card">
-      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Agendar entrega</div>
+      <div class="tituloSecao">Agendar entrega</div>
       <label for="agData">Dia</label>
       <input id="agData" type="date">
       <label for="agHora">Hora</label>
@@ -201,7 +202,7 @@ nav.abas button.ativa{
   <!-- HISTÓRICO -->
   <section class="tela" id="tela-historico">
     <div class="card">
-      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6M12 7v5l3 3"/></svg> Histórico</div>
+      <div class="tituloSecao">Histórico</div>
       <div class="filtros">
         <button data-dias="3" onclick="filtrarHistorico(3,this)">3 dias</button>
         <button data-dias="7" class="ativo" onclick="filtrarHistorico(7,this)">Semana</button>
@@ -222,7 +223,7 @@ nav.abas button.ativa{
   <!-- CLIENTES -->
   <section class="tela" id="tela-clientes">
     <div class="card">
-      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg> Cadastrar cliente</div>
+      <div class="tituloSecao">Cadastrar cliente</div>
       <label for="cliNome">Nome do cliente</label>
       <input id="cliNome" type="text" placeholder="Ex.: Dona Maria">
       <label for="cliEnd">Endereço</label>
