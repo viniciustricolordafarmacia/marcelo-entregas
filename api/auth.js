@@ -1,0 +1,28 @@
+const {Pool}=require('pg');const crypto=require('crypto');
+const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}});
+const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
+async function init(c){await c.query(`CREATE TABLE IF NOT EXISTS te_users(id SERIAL PRIMARY KEY,nome TEXT,login TEXT UNIQUE,senha TEXT,salt TEXT,aprovado BOOLEAN DEFAULT false,admin BOOLEAN DEFAULT false,device TEXT,dados JSONB DEFAULT '{}',criado TIMESTAMP DEFAULT now())`)}
+module.exports=async(req,res)=>{
+ const c=await pool.connect();
+ try{await init(c);const b=req.body||{};const a=b.acao;
+  if(a==='cadastrar'){const salt=crypto.randomBytes(8).toString('hex');
+   const n=(await c.query('SELECT count(*)::int n FROM te_users')).rows[0].n;
+   try{await c.query('INSERT INTO te_users(nome,login,senha,salt,aprovado,admin,device) VALUES($1,$2,$3,$4,$5,$6,$7)',[b.nome,b.login.toLowerCase(),hash(b.senha,salt),salt,n===0,n===0,b.device]);}catch(e){return res.json({ok:false,erro:'Esse login já existe.'})}
+   return res.json({ok:true,admin:n===0,msg:n===0?'Conta criada. Você é o administrador.':'Cadastro enviado. Aguarde a autorização.'});}
+  const u=(await c.query('SELECT * FROM te_users WHERE login=$1',[(b.login||'').toLowerCase()])).rows[0];
+  if(!u||hash(b.senha||'',u.salt)!==u.senha)return res.json({ok:false,erro:'Login ou senha errados.'});
+  if(a==='entrar'){
+   if(!u.aprovado)return res.json({ok:false,erro:'Aguardando autorização do administrador.'});
+   if(u.device&&u.device!==b.device)return res.json({ok:false,erro:'Esse login já está em outro aparelho. Peça ao administrador para liberar.'});
+   if(!u.device)await c.query('UPDATE te_users SET device=$1 WHERE id=$2',[b.device,u.id]);
+   return res.json({ok:true,nome:u.nome,admin:u.admin,dados:u.dados});}
+  if(a==='salvar'){await c.query('UPDATE te_users SET dados=$1 WHERE id=$2',[JSON.stringify(b.dados||{}),u.id]);return res.json({ok:true});}
+  if(a==='listar'&&u.admin){const r=await c.query('SELECT id,nome,login,aprovado,admin,device IS NOT NULL AS aparelho FROM te_users ORDER BY id');return res.json({ok:true,usuarios:r.rows});}
+  if(a==='admin'&&u.admin){
+   if(b.op==='aprovar')await c.query('UPDATE te_users SET aprovado=true WHERE id=$1',[b.id]);
+   if(b.op==='bloquear')await c.query('UPDATE te_users SET aprovado=false WHERE id=$1',[b.id]);
+   if(b.op==='aparelho')await c.query('UPDATE te_users SET device=NULL WHERE id=$1',[b.id]);
+   return res.json({ok:true});}
+  return res.json({ok:false,erro:'Ação inválida.'});
+ }catch(e){return res.json({ok:false,erro:'Erro no servidor.'})}finally{c.release()}
+};
