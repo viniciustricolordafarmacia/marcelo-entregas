@@ -177,6 +177,7 @@ svg{width:1em;height:1em;vertical-align:-.12em}nav.abas button .ico svg{width:26
     <textarea id="txt" rows="3" placeholder="Ou escreve aqui: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
     <button class="verde" onclick="adicionarDaEscrita()">➕ Adicionar da escrita</button>
     <button class="mapaBtn" onclick="abrirRota()">🗺️ Abrir rota no mapa</button>
+    <button class="cinza" onclick="ajustarKm()">✏️ Ajustar km de hoje</button>
     <button id="novaRota" class="verde" style="display:none" onclick="comecarNovaRota()">🏁 Finalizar e começar nova rota</button>
 
     <div id="lista"></div>
@@ -387,7 +388,8 @@ function ouvir(){
   };
   try{ r.start(); }catch(e){ recAtual=null; btn.classList.remove("ouvindo"); }
 }
-function comecarNovaRota(){localStorage.setItem('teKmBase',String(kmHoje));localStorage.setItem('teEntreguesBase',String((parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length)));itens=[];localStorage.removeItem('teInicio');salvarItens();}
+function ajustarKm(){const v=prompt('Quantos km você rodou hoje no total?',String(kmHoje.toFixed(1)).replace('.',','));if(v===null)return;const n=parseFloat(v.replace(',','.'));if(isNaN(n)||n<0)return;localStorage.setItem('teKmBase',String(n));localStorage.setItem('teBaseData',hojeISO());kmHoje=n;registrarHoje();renderRota();}
+function comecarNovaRota(){localStorage.setItem('teBaseData',hojeISO());localStorage.setItem('teKmBase',String(kmHoje));localStorage.setItem('teEntreguesBase',String((parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length)));itens=[];localStorage.removeItem('teInicio');salvarItens();}
 function alternarEntrega(x){ itens[x].done = !itens[x].done; salvarItens(); }
 function removerEntrega(x){ itens.splice(x,1); salvarItens(); }
 function mapaDaEntrega(x){
@@ -458,7 +460,7 @@ async function calcularKm(){
   animarNumero($("nKm"), kmHoje, 1);
   registrarHoje();
 }
-function registrarHoje(){
+function registrarHoje(){if(localStorage.getItem('teBaseData')&&localStorage.getItem('teBaseData')!==hojeISO()){localStorage.removeItem('teKmBase');localStorage.removeItem('teEntreguesBase');localStorage.setItem('teBaseData',hojeISO());}
   historico[hojeISO()] = { entregas: parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length, km: +kmHoje.toFixed(1) };
   gravar(K.hist, historico);
 }
