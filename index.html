@@ -434,7 +434,9 @@ function distanciaKm(a,b){
 let kmToken = 0;
 async function calcularKm(){
   const token = ++kmToken;
-  const pontos = [];const ini=JSON.parse(localStorage.getItem('teInicio')||'null');if(ini)pontos.push(ini);
+  const pontos = [];let ini=JSON.parse(localStorage.getItem('teInicio')||'null');
+  if(!ini&&itens.some(x=>x.done)&&navigator.geolocation){ini=await new Promise(r=>navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r(null),{timeout:5000}));if(ini)localStorage.setItem('teInicio',JSON.stringify(ini));}
+  if(ini)pontos.push(ini);
   for(const i of itens.filter(x=>x.done)){
     const p = await geocodificar(i.addr);
     if(token !== kmToken) return;           /* lista mudou no meio: descarta */
