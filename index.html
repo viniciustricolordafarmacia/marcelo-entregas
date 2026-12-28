@@ -359,6 +359,7 @@ function adicionarDaEscrita(){
 }
 let recAtual=null;
 function ouvir(){
+  if(/iPhone|iPad/.test(navigator.userAgent)){$("txt").focus();alert("No iPhone, aperta o microfone do teclado e fala as entregas. Depois aperta Adicionar da escrita. 🎤");return;}
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ alert("Microfone não disponível neste navegador. Abre no Chrome ou escreve aqui embaixo."); return; }
   const btn = $("falar");
