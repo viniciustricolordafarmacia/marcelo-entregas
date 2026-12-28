@@ -145,10 +145,10 @@ nav.abas button{
   flex:1;margin:0;padding:11px 2px;font-size:14px;border-radius:16px;letter-spacing:.3px;
   background:transparent;color:var(--texto-suave);box-shadow:none;line-height:1.25;
 }
-nav.abas button .ico{display:block;font-size:24px;margin-bottom:2px}
+nav.abas button .ico{display:block;margin-bottom:2px}nav.abas button .ico svg{width:26px;height:26px}
 nav.abas button.ativa{
-  background:linear-gradient(180deg,#a31640,var(--grena));color:#fff;
-  box-shadow:0 6px 0 #3d0818,0 12px 24px rgba(0,0,0,.35);transform:translateY(-4px);
+  background:transparent;color:#1fae6b;
+  box-shadow:none;transform:none;
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -158,8 +158,7 @@ nav.abas button.ativa{
   <header>
     <button id="btnTema" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">☀️</button>
     <img class="logo" src="logo.jpg" alt="Logomarca Tricolor Express">
-    <p class="sub">Fala as entregas, monta a rota e bora rodar! 🏍️</p>
-    <div class="faixa"></div>
+    <p class="sub">Fala as entregas, monta a rota e bora rodar! <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h4l3-7h4l3 7M9 10h5"/></svg></p>
   </header>
 
   <div id="aviso" role="alert"></div>
@@ -185,7 +184,7 @@ nav.abas button.ativa{
   <!-- AGENDAR -->
   <section class="tela" id="tela-agendar">
     <div class="card">
-      <div class="tituloSecao">🗓️ Agendar entrega</div>
+      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Agendar entrega</div>
       <label for="agData">Dia</label>
       <input id="agData" type="date">
       <label for="agHora">Hora</label>
@@ -202,7 +201,7 @@ nav.abas button.ativa{
   <!-- HISTÓRICO -->
   <section class="tela" id="tela-historico">
     <div class="card">
-      <div class="tituloSecao">📅 Histórico</div>
+      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6M12 7v5l3 3"/></svg> Histórico</div>
       <div class="filtros">
         <button data-dias="3" onclick="filtrarHistorico(3,this)">3 dias</button>
         <button data-dias="7" class="ativo" onclick="filtrarHistorico(7,this)">Semana</button>
@@ -223,7 +222,7 @@ nav.abas button.ativa{
   <!-- CLIENTES -->
   <section class="tela" id="tela-clientes">
     <div class="card">
-      <div class="tituloSecao">👥 Cadastrar cliente</div>
+      <div class="tituloSecao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg> Cadastrar cliente</div>
       <label for="cliNome">Nome do cliente</label>
       <input id="cliNome" type="text" placeholder="Ex.: Dona Maria">
       <label for="cliEnd">Endereço</label>
@@ -235,10 +234,10 @@ nav.abas button.ativa{
 </div>
 
 <nav class="abas">
-  <button class="ativa" data-tela="rota" onclick="mostrarTela('rota',this)"><span class="ico">🏍️</span>ROTA</button>
-  <button data-tela="agendar" onclick="mostrarTela('agendar',this)"><span class="ico">🗓️</span>AGENDAR</button>
-  <button data-tela="historico" onclick="mostrarTela('historico',this)"><span class="ico">📅</span>HISTÓRICO</button>
-  <button data-tela="clientes" onclick="mostrarTela('clientes',this)"><span class="ico">👥</span>CLIENTES</button>
+  <button class="ativa" data-tela="rota" onclick="mostrarTela('rota',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h4l3-7h4l3 7M9 10h5"/></svg></span>ROTA</button>
+  <button data-tela="agendar" onclick="mostrarTela('agendar',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>AGENDAR</button>
+  <button data-tela="historico" onclick="mostrarTela('historico',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6M12 7v5l3 3"/></svg></span>HISTÓRICO</button>
+  <button data-tela="clientes" onclick="mostrarTela('clientes',this)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg></span>CLIENTES</button>
 </nav>
 
 <script>
@@ -489,12 +488,12 @@ function renderAgendamentos(){
     return `<div class="card entrega"${estilo}>
       <div class="end">${fmtData(a.d)} às ${esc(a.h)}${selo}<br>${esc(a.e)}</div>
       <div class="linha">
-        <button class="verde" onclick="agendamentoNaRota(${x})">🏍️ Jogar na rota</button>
+        <button class="verde" onclick="agendamentoNaRota(${x})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h4l3-7h4l3 7M9 10h5"/></svg> Jogar na rota</button>
         <button class="cinza" onclick="removerAgendamento(${x})">🗑️ Apagar</button>
       </div>
     </div>`;
   }).join("")
-  : '<div class="card vazio">Nenhum agendamento ainda.<br>Agenda a próxima entrega aqui em cima. 🗓️</div>';
+  : '<div class="card vazio">Nenhum agendamento ainda.<br>Agenda a próxima entrega aqui em cima. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>';
 }
 function checarAvisos(){
   const agora = new Date(), hoje = hojeISO();
@@ -562,10 +561,10 @@ function renderClientes(){
     <div class="card entrega">
       <div class="end">👤 ${esc(c.n || "Cliente")}</div>
       ${c.e ? `<div style="padding-left:8px;font-size:18px;color:var(--texto-suave)">${esc(c.e)}</div>` : ""}
-      <button class="verde" onclick="entregarPraEle(${x})">🏍️ Entregar pra ele</button>
+      <button class="verde" onclick="entregarPraEle(${x})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h4l3-7h4l3 7M9 10h5"/></svg> Entregar pra ele</button>
       <button class="cinza" onclick="removerCliente(${x})">🗑️ Apagar cliente</button>
     </div>`).join("")
-  : '<div class="card vazio">Nenhum cliente cadastrado ainda.<br>Cadastra aqui em cima pra entregar rapidinho depois. 👥</div>';
+  : '<div class="card vazio">Nenhum cliente cadastrado ainda.<br>Cadastra aqui em cima pra entregar rapidinho depois. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></svg></div>';
 }
 
 /* ---------- início ---------- */
