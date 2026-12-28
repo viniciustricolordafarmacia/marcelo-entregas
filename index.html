@@ -177,6 +177,7 @@ nav.abas button.ativa{
     <textarea id="txt" rows="3" placeholder="Ou escreve aqui: Rua A número 10, depois Avenida B 200, depois Praça C"></textarea>
     <button class="verde" onclick="adicionarDaEscrita()">➕ Adicionar da escrita</button>
     <button class="mapaBtn" onclick="abrirRota()">🗺️ Abrir rota no mapa</button>
+    <button id="novaRota" class="verde" style="display:none" onclick="comecarNovaRota()">🏁 Finalizar e começar nova rota</button>
 
     <div id="lista"></div>
   </section>
@@ -326,7 +327,7 @@ function renderRota(){
   animarNumero($("nPend"), pend, 0);
   animarNumero($("nDone"), feitas, 0);
   animarNumero($("nKm"), kmHoje, 1);
-  const pct=itens.length?Math.round(feitas/itens.length*100):0;$("barra").style.width=pct+"%";$("motoBarra").style.left=pct+"%";
+  const pct=itens.length?Math.round(feitas/itens.length*100):0;$("barra").style.width=pct+"%";$("motoBarra").style.left=pct+"%";$("novaRota").style.display=(itens.length&&feitas===itens.length)?"block":"none";
   $("lista").innerHTML = itens.length ? itens.map((i,x)=>`
     <div class="card entrega ${i.done?"feita":""}">
       <div class="end">${x+1}. ${esc(i.addr)}${i.done?'<span class="badge">ENTREGUE</span>':""}</div>
@@ -386,6 +387,7 @@ function ouvir(){
   };
   try{ r.start(); }catch(e){ recAtual=null; btn.classList.remove("ouvindo"); }
 }
+function comecarNovaRota(){localStorage.setItem('teKmBase',String((parseFloat(localStorage.getItem('teKmBase')||'0')+kmHoje)));localStorage.setItem('teEntreguesBase',String((parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length)));itens=[];localStorage.removeItem('teInicio');salvarItens();}
 function alternarEntrega(x){ itens[x].done = !itens[x].done; salvarItens(); }
 function removerEntrega(x){ itens.splice(x,1); salvarItens(); }
 function mapaDaEntrega(x){
@@ -452,7 +454,7 @@ async function calcularKm(){
   }
   let km = 0;
   for(let i=1;i<pontos.length;i++){const d=distanciaKm(pontos[i-1], pontos[i])*1.3; if(d<80)km+=d;}
-  kmHoje = km;
+  kmHoje = km + parseFloat(localStorage.getItem('teKmBase')||'0');
   animarNumero($("nKm"), kmHoje, 1);
   registrarHoje();
 }
