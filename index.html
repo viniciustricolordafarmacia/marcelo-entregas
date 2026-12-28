@@ -410,7 +410,7 @@ function abrirRota(){
     const limpo=a=>a.includes(" — ")?a.split(" — ").slice(1).join(" — "):a;
     const coords=[];
     for(const i of lista){const p=await geocodificar(limpo(i.addr));coords.push(p?p[0]+","+p[1]:limpo(i.addr));}
-    const dest2=coords[coords.length-1];const par2=coords.slice(0,-1).map(encodeURIComponent).join("%7C");
+    const dest2=coords[coords.length-1];const par2=coords.slice(0,-1).join("|");
     location.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origem)+"&destination="+encodeURIComponent(dest2)+(par2?"&waypoints="+encodeURIComponent(par2):"")+"&travelmode=driving";};
   if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+","+p.coords.longitude),()=>abrir("Minha localização"),{timeout:8000});}
   else abrir("Minha localização");
