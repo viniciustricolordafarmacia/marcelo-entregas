@@ -463,7 +463,7 @@ async function calcularKm(){
   registrarHoje();
 }
 function registrarHoje(){if(localStorage.getItem('teBaseData')!==hojeISO()){localStorage.removeItem('teKmBase');localStorage.removeItem('teEntreguesBase');localStorage.setItem('teBaseData',hojeISO());kmHoje=0;}
-  historico[hojeISO()] = { entregas: parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length, km: +kmHoje.toFixed(1) };
+  const _e=parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length; if(_e>0)historico[hojeISO()] = { entregas:_e, km: +kmHoje.toFixed(1) }; else delete historico[hojeISO()];
   gravar(K.hist, historico);
 }
 
@@ -533,7 +533,7 @@ function renderHistorico(){
   registrarHoje();
   const corte = filtroDias ? Date.now() - filtroDias*864e5 : 0;
   const dias = Object.entries(historico)
-    .filter(([d]) => filtroMes ? d.startsWith(filtroMes) : new Date(d+"T12:00:00").getTime() >= corte)
+    .filter(([d,v]) => (v.entregas||0)>0 && (filtroMes ? d.startsWith(filtroMes) : new Date(d+"T12:00:00").getTime() >= corte))
     .sort((a,b)=>b[0].localeCompare(a[0]));
   animarNumero($("hEntregas"), dias.reduce((s,[,v])=>s+(v.entregas||0),0), 0);
   animarNumero($("hKm"),       dias.reduce((s,[,v])=>s+(v.km||0),0), 1);
