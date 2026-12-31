@@ -267,6 +267,7 @@ if(!ler(K.hist, null)){
   }
 }
 let kmHoje = 0, filtroDias = 7;
+if(!localStorage.getItem('teLimpaFantasma1')){for(const d of Object.keys(historico)){if(historico[d]&&historico[d].entregas===2&&!historico[d].km)delete historico[d];}localStorage.setItem('teLimpaFantasma1','1');try{localStorage.setItem(K.hist,JSON.stringify(historico))}catch(e){}}
 
 /* ---------- utilidades ---------- */
 const $ = id => document.getElementById(id);
@@ -461,7 +462,7 @@ async function calcularKm(){
   animarNumero($("nKm"), kmHoje, 1);
   registrarHoje();
 }
-function registrarHoje(){if(localStorage.getItem('teBaseData')&&localStorage.getItem('teBaseData')!==hojeISO()){localStorage.removeItem('teKmBase');localStorage.removeItem('teEntreguesBase');localStorage.setItem('teBaseData',hojeISO());}
+function registrarHoje(){if(localStorage.getItem('teBaseData')!==hojeISO()){localStorage.removeItem('teKmBase');localStorage.removeItem('teEntreguesBase');localStorage.setItem('teBaseData',hojeISO());kmHoje=0;}
   historico[hojeISO()] = { entregas: parseInt(localStorage.getItem('teEntreguesBase')||'0')+itens.filter(i=>i.done).length, km: +kmHoje.toFixed(1) };
   gravar(K.hist, historico);
 }
